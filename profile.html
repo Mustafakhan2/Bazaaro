@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | Bazaaro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header></header>
+  <main class="py-5">
+    <div class="container">
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <img id="user-profile-avatar" src="" alt="Avatar" class="rounded-circle border" width="72" height="72" style="object-fit:cover;">
+            <div>
+              <h4 class="fw-bold mb-1" id="user-profile-name">User Name</h4>
+              <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i><span id="user-profile-city">City</span> &nbsp;•&nbsp; <i class="bi bi-envelope me-1"></i><span id="user-profile-email">Email</span></div>
+            </div>
+          </div>
+          <div><a href="sell.html" class="btn btn-bazaaro"><i class="bi bi-plus-lg me-1"></i> Create New Listing</a></div>
+        </div>
+      </div>
+      <ul class="nav nav-pills mb-4" id="profileTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" id="tab-listings-btn" data-bs-toggle="pill" data-bs-target="#tab-listings"><i class="bi bi-box-seam me-1"></i> My Listings</button></li>
+        <li class="nav-item"><button class="nav-link" id="tab-favorites-btn" data-bs-toggle="pill" data-bs-target="#tab-favorites"><i class="bi bi-heart me-1"></i> Favourites</button></li>
+        <li class="nav-item"><button class="nav-link" id="tab-messages-btn" data-bs-toggle="pill" data-bs-target="#tab-messages"><i class="bi bi-chat-left-text me-1"></i> Messages & Offers</button></li>
+        <li class="nav-item"><button class="nav-link" id="tab-edit-btn" data-bs-toggle="pill" data-bs-target="#tab-edit"><i class="bi bi-person-gear me-1"></i> Edit Profile</button></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-listings"><div id="my-listings-container"></div></div>
+        <div class="tab-pane fade" id="tab-favorites"><div id="my-favorites-grid" class="row g-3"></div></div>
+        <div class="tab-pane fade" id="tab-messages">
+          <div class="row g-4">
+            <div class="col-md-6"><div class="card border-0 shadow-sm p-3"><h6 class="fw-bold mb-3">Recent Messages</h6><div id="messages-list"></div></div></div>
+            <div class="col-md-6"><div class="card border-0 shadow-sm p-3"><h6 class="fw-bold mb-3">Offers on Items</h6><div id="offers-list"></div></div></div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="tab-edit">
+          <div class="card border-0 shadow-sm p-4 col-md-8 mx-auto">
+            <h5 class="fw-bold mb-3">Update Profile</h5>
+            <form id="edit-profile-form">
+              <div class="mb-3"><label class="form-label fw-semibold">Display Name</label><input type="text" class="form-control" id="edit-name" required></div>
+              <div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="email" class="form-control" id="edit-email" required></div>
+              <div class="mb-3"><label class="form-label fw-semibold">City / Area</label><input type="text" class="form-control" id="edit-city" list="pk-locations" placeholder="e.g. Clifton, Karachi" required><datalist id="pk-locations"></datalist></div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Profile Picture</label>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <img id="edit-avatar-preview" src="" alt="Avatar preview" class="rounded-circle border" width="56" height="56" style="object-fit:cover;">
+                  <div class="flex-grow-1">
+                    <input type="url" class="form-control mb-2" id="edit-avatar" placeholder="Paste an image URL">
+                    <input type="file" class="form-control form-control-sm" id="edit-avatar-file" accept="image/*">
+                  </div>
+                </div>
+                <div class="form-text">Paste an image URL or upload a photo from your device.</div>
+              </div>
+              <button type="submit" class="btn btn-bazaaro">Save Profile Changes</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/location.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/listings.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      LocationService.populateDatalist('pk-locations');
+      const user = AuthService.getCurrentUser();
+      document.getElementById('user-profile-avatar').src = user.avatar; document.getElementById('user-profile-name').textContent = user.name;
+      document.getElementById('user-profile-city').textContent = user.city; document.getElementById('user-profile-email').textContent = user.email;
+      document.getElementById('edit-name').value = user.name; document.getElementById('edit-email').value = user.email;
+      document.getElementById('edit-city').value = user.city;
+      const editAvatarInput = document.getElementById('edit-avatar');
+      const editAvatarFile = document.getElementById('edit-avatar-file');
+      const editAvatarPreview = document.getElementById('edit-avatar-preview');
+      editAvatarInput.value = (user.avatar && !user.avatar.startsWith('data:')) ? user.avatar : '';
+      editAvatarPreview.src = user.avatar;
+      let uploadedAvatarDataUrl = '';
+      editAvatarInput.addEventListener('input', () => {
+        if (editAvatarInput.value.trim()) { uploadedAvatarDataUrl = ''; editAvatarPreview.src = editAvatarInput.value.trim(); }
+      });
+      editAvatarFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => { uploadedAvatarDataUrl = ev.target.result; editAvatarPreview.src = uploadedAvatarDataUrl; };
+        reader.readAsDataURL(file);
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('tab') === 'favorites') new bootstrap.Tab(document.getElementById('tab-favorites-btn')).show();
+      else if (urlParams.get('tab') === 'listings') new bootstrap.Tab(document.getElementById('tab-listings-btn')).show();
+
+      function renderUserListings() {
+        const container = document.getElementById('my-listings-container');
+        const myListings = ListingsDB.getBySeller(user.id);
+        if (myListings.length === 0) {
+          container.innerHTML = `<div class="card border-0 shadow-sm p-5 text-center"><h5>You haven't listed any items yet</h5><a href="sell.html" class="btn btn-bazaaro mt-2">Post an item now</a></div>`; return;
+        }
+        container.innerHTML = `<div class="table-responsive bg-white rounded-3 shadow-sm border"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Item</th><th>Category</th><th>Price</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+          ${myListings.map(item => `<tr>
+            <td><div class="d-flex align-items-center gap-3"><img src="${item.images[0]}" class="rounded" width="50" height="50" style="object-fit:cover;"><div><a href="listing.html?id=${item.id}" class="fw-semibold text-dark text-decoration-none">${item.title}</a></div></div></td>
+            <td>${item.category}</td><td class="fw-bold">$${item.price}</td><td>${item.isSold ? '<span class="badge badge-condition badge-sold">SOLD</span>' : '<span class="badge badge-condition badge-good">ACTIVE</span>'}</td>
+            <td class="text-end"><button class="btn btn-sm btn-outline-secondary btn-mark-sold me-1" data-id="${item.id}">${item.isSold ? 'Reactivate' : 'Mark Sold'}</button><a href="sell.html?id=${item.id}" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-outline-danger btn-delete-item" data-id="${item.id}"><i class="bi bi-trash"></i></button></td>
+          </tr>`).join('')}</tbody></table></div>`;
+        container.querySelectorAll('.btn-mark-sold').forEach(btn => btn.addEventListener('click', () => { ListingsDB.toggleSold(btn.getAttribute('data-id')); renderUserListings(); }));
+        container.querySelectorAll('.btn-delete-item').forEach(btn => btn.addEventListener('click', () => { if(confirm('Delete?')) { ListingsDB.delete(btn.getAttribute('data-id')); renderUserListings(); } }));
+      }
+
+      function renderUserFavorites() {
+        const grid = document.getElementById('my-favorites-grid'); const favIds = ListingsDB.getFavorites(); const favItems = ListingsDB.getAll().filter(item => favIds.map(String).includes(String(item.id)));
+        if (favItems.length === 0) grid.innerHTML = `<div class="col-12 text-center py-5"><h5>No saved items yet</h5></div>`;
+        else { grid.innerHTML = favItems.map(item => App.renderListingCard(item)).join(''); App.attachFavoriteListeners(); }
+      }
+
+      function renderMessagesAndOffers() {
+        const msgContainer = document.getElementById('messages-list'); const offContainer = document.getElementById('offers-list');
+        const msgs = AuthService.getMessages(); const offers = AuthService.getOffers();
+        msgContainer.innerHTML = msgs.length ? msgs.map(m => `<div class="p-3 border rounded-3 bg-light mb-2"><strong>${m.from}</strong> <small class="text-muted float-end">${m.date}</small><div class="small text-bazaaro mb-1">${m.listingTitle}</div><p class="small mb-0">${m.message}</p></div>`).join('') : '<p class="text-muted">No messages yet.</p>';
+        offContainer.innerHTML = offers.length ? offers.map(o => `<div class="p-3 border rounded-3 bg-light mb-2 d-flex justify-content-between align-items-center"><div><div class="fw-semibold">${o.listingTitle}</div><div class="small text-muted">From: ${o.buyerName}</div></div><div class="text-end"><div class="fw-bold text-success fs-5">$${o.amount}</div><span class="badge bg-secondary">${o.status}</span>${o.canRespond ? `<div class="mt-2"><button class="btn btn-sm btn-success btn-offer me-1" data-id="${o.id}" data-status="Accepted">Accept</button><button class="btn btn-sm btn-outline-danger btn-offer" data-id="${o.id}" data-status="Declined">Decline</button></div>` : ''}</div></div>`).join('') : '<p class="text-muted">No offers yet.</p>';
+        offContainer.querySelectorAll('.btn-offer').forEach(btn => btn.addEventListener('click', () => {
+          try { AuthService.respondToOffer(btn.dataset.id, btn.dataset.status); renderMessagesAndOffers(); }
+          catch (err) { App.showToast(err.message, 'danger'); }
+        }));
+      }
+
+      document.getElementById('edit-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const finalAvatar = uploadedAvatarDataUrl || editAvatarInput.value.trim() || user.avatar;
+        try { AuthService.updateProfile({ name: document.getElementById('edit-name').value, email: document.getElementById('edit-email').value, city: document.getElementById('edit-city').value, avatar: finalAvatar }); }
+        catch (err) { App.showToast(err.message, 'danger'); return; }
+        App.showToast('Profile updated!'); setTimeout(() => location.reload(), 600);
+      });
+      renderUserListings(); renderUserFavorites(); renderMessagesAndOffers();
+    });
+  </script>
+</body>
+</html>

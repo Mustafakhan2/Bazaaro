@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listing Details | Bazaaro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header></header>
+  <main class="py-5">
+    <div class="container" id="listing-container"></div>
+  </main>
+  
+  <div class="modal fade" id="messageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Message Seller</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="message-form">
+          <div class="modal-body">
+            <div class="mb-3"><label class="form-label fw-semibold">Your Message</label><textarea class="form-control" id="msg-text" rows="4" required></textarea></div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-bazaaro">Send Message</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="offerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Make an Offer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="offer-form">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Your Offer Amount ($)</label>
+              <div class="input-group"><span class="input-group-text">$</span><input type="number" class="form-control" id="offer-amount" required min="1"></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-bazaaro">Submit Offer</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold text-danger">Delete Listing?</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body"><p>Are you sure you want to permanently delete this listing?</p></div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep</button><button type="button" class="btn btn-danger" id="confirm-delete-btn">Yes, Delete</button></div>
+      </div>
+    </div>
+  </div>
+  <footer></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/location.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/listings.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const itemId = urlParams.get('id');
+      const container = document.getElementById('listing-container');
+
+      if (!itemId) { container.innerHTML = '<div class="alert alert-warning">No listing selected.</div>'; return; }
+      const item = ListingsDB.getById(itemId);
+      if (!item) { container.innerHTML = `<div class="text-center py-5"><h3>Listing Not Found</h3><a href="browse.html" class="btn btn-bazaaro mt-3">Back to Browse</a></div>`; return; }
+
+      const currentUser = AuthService.getCurrentUser();
+      const isOwner = item.seller && currentUser.id !== null && item.seller.id === currentUser.id;
+      const isAdmin = currentUser.id !== null && currentUser.role === 'admin';
+      const canModerate = isOwner || isAdmin;
+      const isFav = ListingsDB.isFavorite(item.id);
+
+      container.innerHTML = `
+        <div class="row g-5">
+          <div class="col-lg-7">
+            <div class="gallery-main mb-3"><img id="main-gallery-img" src="${item.images[0]}" alt="${item.title}"></div>
+            ${item.images.length > 1 ? `<div class="gallery-thumbnails">${item.images.map((img, i) => `<div class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="switchGalleryImg('${img}', this)"><img src="${img}" alt="Thumbnail"></div>`).join('')}</div>` : ''}
+            <div class="mt-5"><h4 class="fw-bold mb-3">Description</h4><p class="text-secondary lh-lg" style="white-space: pre-line;">${item.description}</p></div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4 sticky-lg-top" style="top: 80px;">
+              <h2 class="fw-bold mb-2">${item.title}</h2>
+              <div class="display-6 fw-bold text-bazaaro mb-3">$${item.price}</div>
+              <div class="text-muted small mb-3"><i class="bi bi-geo-alt me-1"></i> ${item.city} &nbsp;•&nbsp; <i class="bi bi-clock me-1"></i> Posted ${new Date(item.createdAt).toLocaleDateString()}</div>
+              <div class="d-flex gap-2 mb-4">
+                <span class="badge badge-condition badge-good">${item.condition}</span>
+                <span class="badge bg-light text-dark border">${item.category}</span>
+                ${item.isSold ? '<span class="badge badge-condition badge-sold">SOLD</span>' : ''}
+              </div>
+              ${canModerate ? `
+                <div class="alert ${isOwner ? 'alert-info' : 'alert-warning'} py-2 small mb-3">
+                  ${isOwner ? 'You are the seller of this listing.' : '<i class="bi bi-shield-lock me-1"></i> Admin moderation controls'}
+                </div>
+                <div class="d-flex flex-column gap-2 mb-4">
+                  ${isOwner ? `
+                    <a href="sell.html?id=${item.id}" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i> Edit</a>
+                    <button id="btn-toggle-sold" class="btn btn-outline-warning"><i class="bi bi-check2-circle me-1"></i> ${item.isSold ? 'Mark Available' : 'Mark Sold'}</button>
+                  ` : ''}
+                  <button id="btn-delete-listing" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Delete Listing</button>
+                </div>
+              ` : `
+                <div class="d-flex gap-2 mb-4">
+                  <button class="btn btn-bazaaro flex-grow-1" data-bs-toggle="modal" data-bs-target="#messageModal"><i class="bi bi-chat-dots me-1"></i> Message seller</button>
+                  <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#offerModal">Make offer</button>
+                  <button class="btn btn-outline-danger ${isFav ? 'active' : ''}" id="btn-detail-fav"><i class="bi ${isFav ? 'bi-heart-fill' : 'bi-heart'}"></i></button>
+                </div>
+              `}
+              <div class="card border p-3 rounded-3 bg-light">
+                <h6 class="fw-bold mb-3 text-secondary text-uppercase small">Seller Information</h6>
+                <div class="d-flex align-items-center gap-3">
+                  <img src="${item.seller.avatar}" alt="${item.seller.name}" class="rounded-circle" width="56" height="56" style="object-fit:cover;">
+                  <div><h6 class="mb-1 fw-bold">${item.seller.name}</h6><div class="small text-muted mb-1"><i class="bi bi-star-fill text-warning"></i> ${item.seller.rating} rating</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-5 pt-4 border-top">
+          <h4 class="fw-bold mb-4">More from this seller</h4>
+          <div id="more-seller-grid" class="row g-3"></div>
+        </div>
+      `;
+
+      window.switchGalleryImg = (src, element) => {
+        document.getElementById('main-gallery-img').src = src;
+        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active')); element.classList.add('active');
+      };
+
+      const favBtn = document.getElementById('btn-detail-fav');
+      if (favBtn) {
+        favBtn.addEventListener('click', () => {
+          const isNow = ListingsDB.toggleFavorite(item.id);
+          favBtn.classList.toggle('active', isNow);
+          favBtn.querySelector('i').className = `bi ${isNow ? 'bi-heart-fill' : 'bi-heart'}`;
+          App.showToast(isNow ? 'Saved to favorites' : 'Removed from favorites');
+        });
+      }
+
+      if (canModerate) {
+        document.getElementById('btn-toggle-sold')?.addEventListener('click', () => { ListingsDB.toggleSold(item.id); location.reload(); });
+        document.getElementById('btn-delete-listing').addEventListener('click', () => { new bootstrap.Modal(document.getElementById('deleteModal')).show(); });
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => { ListingsDB.delete(item.id); window.location.href = 'browse.html'; });
+      }
+
+      document.getElementById('message-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!AuthService.isLoggedIn()) { window.location.href = 'login.html'; return; }
+        try { AuthService.sendMessage(item.id, document.getElementById('msg-text').value); } catch (err) { App.showToast(err.message, 'danger'); return; }
+        bootstrap.Modal.getInstance(document.getElementById('messageModal')).hide(); App.showToast('Message sent!'); document.getElementById('msg-text').value = '';
+      });
+
+      document.getElementById('offer-form').addEventListener('submit', (e) => {
+        e.preventDefault(); const amt = document.getElementById('offer-amount').value;
+        if (!AuthService.isLoggedIn()) { window.location.href = 'login.html'; return; }
+        try { AuthService.makeOffer(item.id, amt); } catch (err) { App.showToast(err.message, 'danger'); return; }
+        bootstrap.Modal.getInstance(document.getElementById('offerModal')).hide(); App.showToast(`Offer of $${amt} submitted!`); document.getElementById('offer-amount').value = '';
+      });
+
+      const moreGrid = document.getElementById('more-seller-grid');
+      const moreItems = ListingsDB.getBySeller(item.seller.id).filter(other => other.id !== item.id).slice(0, 4);
+      if (moreItems.length > 0) { moreGrid.innerHTML = moreItems.map(other => App.renderListingCard(other)).join(''); App.attachFavoriteListeners(); } 
+      else { moreGrid.innerHTML = '<div class="col-12 text-muted">No other active items from this seller right now.</div>'; }
+    });
+  </script>
+</body>
+</html>

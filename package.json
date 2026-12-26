@@ -1,0 +1,21 @@
+{
+  "name": "bazaaro",
+  "version": "1.0.0",
+  "description": "Bazaaro marketplace - frontend + Express/SQLite backend",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "seed": "node server/seed.js",
+    "test": "node server/test.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

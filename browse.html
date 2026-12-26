@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Items | Bazaaro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header></header>
+  <main class="py-4">
+    <div class="container">
+      <div class="row g-4">
+        <aside class="col-lg-3">
+          <div class="card border-0 shadow-sm p-4 sticky-lg-top" style="top: 80px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Filters</h5>
+              <button id="btn-reset-filters" class="btn btn-link btn-sm text-decoration-none text-muted p-0">Reset</button>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-secondary small text-uppercase">Category</label>
+              <div class="d-flex flex-column gap-2" id="filter-categories">
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Electronics"> Electronics</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Furniture"> Furniture</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Books"> Books</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Clothing"> Clothing</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Vehicles"> Vehicles</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Sports"> Sports</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Home & garden"> Home & garden</label>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-secondary small text-uppercase">Price Range</label>
+              <div class="row g-2">
+                <div class="col-6"><input type="number" id="filter-min-price" class="form-control form-control-sm" placeholder="Min $"></div>
+                <div class="col-6"><input type="number" id="filter-max-price" class="form-control form-control-sm" placeholder="Max $"></div>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-secondary small text-uppercase">Condition</label>
+              <div class="d-flex flex-column gap-2" id="filter-conditions">
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Like new"> Like new</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Good"> Good</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="Fair"> Fair</label>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-secondary small text-uppercase">Location</label>
+              <select id="filter-city" class="form-select form-select-sm">
+                <option value="">All Locations</option>
+                <optgroup label="By City (All Areas)">
+                  <option value="Karachi">Karachi (All Areas)</option>
+                  <option value="Lahore">Lahore (All Areas)</option>
+                  <option value="Islamabad">Islamabad (All Areas)</option>
+                  <option value="Rawalpindi">Rawalpindi (All Areas)</option>
+                  <option value="Peshawar">Peshawar (All Areas)</option>
+                  <option value="Multan">Multan (All Areas)</option>
+                </optgroup>
+                <optgroup label="Karachi Areas">
+                  <option value="Clifton, Karachi">Clifton, Karachi</option>
+                  <option value="DHA, Karachi">DHA, Karachi</option>
+                  <option value="Malir, Karachi">Malir, Karachi</option>
+                  <option value="Gulshan-e-Iqbal, Karachi">Gulshan-e-Iqbal, Karachi</option>
+                  <option value="Gulistan-e-Jauhar, Karachi">Gulistan-e-Jauhar, Karachi</option>
+                  <option value="PECHS, Karachi">PECHS, Karachi</option>
+                  <option value="North Nazimabad, Karachi">North Nazimabad, Karachi</option>
+                  <option value="Saddar, Karachi">Saddar, Karachi</option>
+                  <option value="Bahadurabad, Karachi">Bahadurabad, Karachi</option>
+                  <option value="Bahria University, Karachi">Bahria University, Karachi</option>
+                </optgroup>
+                <optgroup label="Lahore Areas">
+                  <option value="Gulberg, Lahore">Gulberg, Lahore</option>
+                  <option value="DHA, Lahore">DHA, Lahore</option>
+                  <option value="Model Town, Lahore">Model Town, Lahore</option>
+                  <option value="Johar Town, Lahore">Johar Town, Lahore</option>
+                </optgroup>
+                <optgroup label="Islamabad & Rawalpindi Areas">
+                  <option value="F-7, Islamabad">F-7, Islamabad</option>
+                  <option value="G-11, Islamabad">G-11, Islamabad</option>
+                  <option value="Blue Area, Islamabad">Blue Area, Islamabad</option>
+                  <option value="Saddar, Rawalpindi">Saddar, Rawalpindi</option>
+                  <option value="Bahria Town, Rawalpindi">Bahria Town, Rawalpindi</option>
+                </optgroup>
+              </select>
+            </div>
+            <button id="btn-apply-filters" class="btn btn-bazaaro w-100">Apply Filters</button>
+          </div>
+        </aside>
+        <section class="col-lg-9">
+          <div class="card border-0 shadow-sm p-3 mb-4">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-7">
+                <div class="input-group">
+                  <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                  <input type="text" id="browse-search-input" class="form-control border-start-0" placeholder="Search items by name or keyword...">
+                  <button id="browse-search-btn" class="btn btn-bazaaro">Search</button>
+                </div>
+              </div>
+              <div class="col-md-5 d-flex align-items-center justify-content-md-end gap-2 mt-2 mt-md-0">
+                <span class="text-muted small text-nowrap">Sort by:</span>
+                <select id="browse-sort-select" class="form-select form-select-sm w-auto">
+                  <option value="newest">Newest First</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="distance-asc">Nearest to me</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="text-muted mb-0" id="items-found-count">Loading items...</h6>
+            <div id="active-location-badge" class="badge bg-light text-dark border d-none"><i class="bi bi-crosshair text-bazaaro me-1"></i> Nearby sorting active</div>
+          </div>
+          <div id="browse-listings-grid" class="row g-3"></div>
+          <nav class="mt-5" aria-label="Catalog pagination">
+            <ul id="browse-pagination" class="pagination justify-content-center"></ul>
+          </nav>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/location.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/listings.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const searchInput = document.getElementById('browse-search-input');
+      const sortSelect = document.getElementById('browse-sort-select');
+      const minPriceInput = document.getElementById('filter-min-price');
+      const maxPriceInput = document.getElementById('filter-max-price');
+      const citySelect = document.getElementById('filter-city');
+      const grid = document.getElementById('browse-listings-grid');
+      const countEl = document.getElementById('items-found-count');
+      const paginationEl = document.getElementById('browse-pagination');
+
+      let currentPage = 1;
+      const itemsPerPage = 6;
+      let filteredData = [];
+      let userLocationCoords = null;
+
+      if (urlParams.get('q')) searchInput.value = urlParams.get('q');
+      if (urlParams.get('sort')) sortSelect.value = urlParams.get('sort');
+      if (urlParams.get('category')) {
+        const catCheckbox = document.querySelector(`#filter-categories input[value="${urlParams.get('category')}"]`);
+        if (catCheckbox) catCheckbox.checked = true;
+      }
+      if (urlParams.get('userLat') && urlParams.get('userLon')) {
+        userLocationCoords = { lat: parseFloat(urlParams.get('userLat')), lon: parseFloat(urlParams.get('userLon')) };
+        document.getElementById('active-location-badge').classList.remove('d-none');
+      }
+
+      function getSelectedCheckboxes(containerId) {
+        return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map(cb => cb.value);
+      }
+
+      function executeFilterAndRender(page = 1) {
+        currentPage = page;
+        const options = {
+          search: searchInput.value,
+          categories: getSelectedCheckboxes('filter-categories'),
+          conditions: getSelectedCheckboxes('filter-conditions'),
+          minPrice: minPriceInput.value,
+          maxPrice: maxPriceInput.value,
+          city: citySelect.value,
+          sortBy: sortSelect.value,
+          userLat: userLocationCoords ? userLocationCoords.lat : null,
+          userLon: userLocationCoords ? userLocationCoords.lon : null
+        };
+        filteredData = ListingsDB.filterAndSort(options);
+        countEl.textContent = `${filteredData.length} items found`;
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const pageItems = filteredData.slice(startIndex, startIndex + itemsPerPage);
+        
+        if (pageItems.length === 0) {
+          grid.innerHTML = `<div class="col-12 text-center py-5"><i class="bi bi-search display-3 text-muted"></i><h5 class="mt-3 fw-bold">No listings match your search</h5><button class="btn btn-outline-bazaaro mt-2" id="btn-clear-empty">Reset All Filters</button></div>`;
+          document.getElementById('btn-clear-empty')?.addEventListener('click', resetFilters);
+          paginationEl.innerHTML = '';
+          return;
+        }
+        grid.innerHTML = pageItems.map(item => App.renderListingCard(item)).join('');
+        App.attachFavoriteListeners();
+        renderPagination(filteredData.length, itemsPerPage, currentPage);
+      }
+
+      function renderPagination(total, perPage, current) {
+        const totalPages = Math.ceil(total / perPage);
+        if (totalPages <= 1) { paginationEl.innerHTML = ''; return; }
+        let html = `<li class="page-item ${current === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${current - 1}">&laquo;</a></li>`;
+        for (let i = 1; i <= totalPages; i++) {
+          html += `<li class="page-item ${i === current ? 'active' : ''}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
+        }
+        html += `<li class="page-item ${current === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${current + 1}">&raquo;</a></li>`;
+        paginationEl.innerHTML = html;
+        paginationEl.querySelectorAll('.page-link').forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetPage = parseInt(link.getAttribute('data-page'));
+            if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages) {
+              executeFilterAndRender(targetPage);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          });
+        });
+      }
+
+      function resetFilters() {
+        searchInput.value = ''; minPriceInput.value = ''; maxPriceInput.value = ''; citySelect.value = ''; sortSelect.value = 'newest';
+        document.querySelectorAll('#filter-categories input, #filter-conditions input').forEach(cb => cb.checked = false);
+        executeFilterAndRender(1);
+      }
+
+      document.getElementById('btn-apply-filters').addEventListener('click', () => executeFilterAndRender(1));
+      document.getElementById('btn-reset-filters').addEventListener('click', resetFilters);
+      document.getElementById('browse-search-btn').addEventListener('click', () => executeFilterAndRender(1));
+      searchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') executeFilterAndRender(1); });
+      sortSelect.addEventListener('change', async () => {
+        if (sortSelect.value === 'distance-asc' && !userLocationCoords) {
+          try {
+            App.showToast('Requesting your GPS location...');
+            const coords = await LocationService.getCurrentPosition();
+            userLocationCoords = { lat: coords.latitude, lon: coords.longitude };
+            document.getElementById('active-location-badge').classList.remove('d-none');
+          } catch (err) {
+            App.showToast(err.message, 'danger');
+            sortSelect.value = 'newest';
+          }
+        }
+        executeFilterAndRender(1);
+      });
+      executeFilterAndRender(1);
+    });
+  </script>
+</body>
+</html>
